@@ -2,7 +2,8 @@ name: Synchro du stock Dr.Tech
 
 on:
   schedule:
-    - cron: "7 * * * *"   # toutes les heures (a la 7e minute)
+    # toutes les 10 min : GitHub saute souvent des passages, on multiplie donc les essais
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:        # bouton « Run workflow » pour lancer a la main
 
 permissions:
