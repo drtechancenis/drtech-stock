@@ -16,7 +16,9 @@ BASE = "https://allorepairgestion.fr"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stock.json")
 # Secret GitHub "STOCK_SALT" : sert a transformer l'IMEI en identifiant non reversible.
 SALT = os.environ.get("STOCK_SALT") or "drtech-ancenis"
-KEEPALIVE_MS = 6 * 24 * 3600 * 1000  # reecrit au moins tous les 6 jours (GitHub coupe les taches inactives)
+# Si le stock n'a pas bouge, on reecrit quand meme l'heure de verification toutes les 55 min,
+# pour que la page affiche une heure de controle juste (et que GitHub garde la tache active).
+KEEPALIVE_MS = 55 * 60 * 1000
 
 
 def get(path):
@@ -68,9 +70,11 @@ def main():
     new = {"slides": clean_slides(cat["slides"]), "updatedAt": cat.get("updatedAt"), "resas": resas}
 
     old = {}
-    if os.path.exists(OUT):
-        with open(OUT, encoding="utf-8") as f:
+    try:
+        with open(OUT, encoding="utf-8-sig") as f:
             old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
     old_checked = old.pop("checkedAt", 0)
     if old == new and now - old_checked < KEEPALIVE_MS:
         print(f"Stock inchange ({len(new['slides'])} modeles).")
