@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write            # pour relancer la synchro suivante a la fin
 
 concurrency:
   group: sync-stock
@@ -41,3 +42,8 @@ jobs:
             fi
             sleep 300
           done
+      - name: Relancer la synchro suivante (la chaine ne depend plus des taches planifiees)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sync-stock.yml --ref main
